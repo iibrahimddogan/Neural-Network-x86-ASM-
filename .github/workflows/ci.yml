@@ -1,0 +1,33 @@
+name: Build and Verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check CPU ISA features
+        run: lscpu | grep -iE 'model name|flags' || true
+
+      - name: Build with build.sh
+        run: ./build.sh
+
+      - name: Verify x86-64 AVX2/FMA kernels
+        run: ./build/nn_hybrid verify
+
+      - name: Run 10,000 MNIST test evaluation
+        run: ./build/nn_hybrid test
+
+      - name: Verify CMake build
+        run: |
+          cmake -S . -B build-cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-cmake -j
+          ./build-cmake/nn_hybrid verify
