@@ -9,6 +9,7 @@ out/
 
 # Generated training output
 data/mnist_model_trained.bin
+data/mnist_model_zen5_trained.bin
 
 # IDE / tooling
 .cache/
